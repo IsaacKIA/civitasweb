@@ -194,10 +194,9 @@ export function renderFullPricingSection(container: HTMLElement): void {
   container.innerHTML = `
     <div class="civ-pricing-master">
       <div class="civ-pricing-header">
-        <span class="eyebrow eyebrow-emerald">Published Price List</span>
-        <h2>Clear Scope. Transparent Starting Prices.</h2>
+        <h2>Published Price List &amp; Scope</h2>
         <p class="lead">
-          Price follows scope. Ordinary cleaning supplies, tools, and local transport in Accra and Tema are included in our cleaning prices. All prices below are starting ("from") prices, confirmed in a written quotation.
+          Supplies, equipment, and local Accra &amp; Tema transport are included in our cleaning prices. Every quote is confirmed in writing before work starts.
         </p>
       </div>
 
@@ -205,8 +204,8 @@ export function renderFullPricingSection(container: HTMLElement): void {
       <div class="civ-pricing-sheet">
         <div class="civ-sheet-header">
           <div>
-            <h3>Cleaning Prices by Property Size</h3>
-            <p class="muted">Select any service to calculate an instant, itemised quote for your home. 4+ bedroom homes receive a custom quotation.</p>
+            <h3>Cleaning Prices by Home Size</h3>
+            <p class="muted">Click any price to open Smart Quote. Homes with 4+ bedrooms receive a custom quote.</p>
           </div>
           <a href="/get-a-quote/" class="btn btn-primary btn-sm">Open Smart Quote &rarr;</a>
         </div>

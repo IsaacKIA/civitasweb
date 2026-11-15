@@ -20,11 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initVideoShowcaseModal();
   initHeroVideoControls();
   initBeforeAfterSlider();
-  initPlanEstimator();
   initSuburbCoverageChecker();
-  initAnimatedStatsCounter();
   initSmartQuote();
-  initReportSimulator();
   initInteractiveExperience();
   initGlobalWhatsAppWidget();
 });
@@ -458,67 +455,7 @@ function initBeforeAfterSlider() {
 }
 
 /**
- * 4. Care & Property Watch Starting Price Selector (reads strictly from PRICE_LIST)
- */
-function initPlanEstimator() {
-  const estimatorBox = document.getElementById('planEstimatorBox');
-  if (!estimatorBox) return;
-
-  const tierCards = estimatorBox.querySelectorAll('.tier-option-card');
-  const priceDisplay = document.getElementById('estimatorPriceValue');
-  const waBtn = document.getElementById('estimatorWhatsAppBtn');
-
-  const tierConfig = {
-    careEssential: {
-      label: 'Care Essential',
-      price: PRICE_LIST.fromPrices.careEssential,
-    },
-    carePlus: {
-      label: 'Care Plus',
-      price: PRICE_LIST.fromPrices.carePlus,
-    },
-    watchMonthly: {
-      label: 'Property Watch Monthly',
-      price: PRICE_LIST.fromPrices.watchMonthly,
-    },
-    watchPlus: {
-      label: 'Property Watch Plus',
-      price: PRICE_LIST.fromPrices.watchPlus,
-    }
-  };
-
-  let selectedTier = 'careEssential';
-
-  const updateEstimator = () => {
-    const current = tierConfig[selectedTier] || tierConfig.careEssential;
-    if (priceDisplay) {
-      priceDisplay.textContent = formatFromPrice(current.price);
-    }
-
-    if (waBtn) {
-      const message = `Hello Civitas Estate & Maintenance,
-I would like to enquire about ${current.label} (${formatFromPrice(current.price, 'per month')}).
-${PRICE_VERSION_LINE}
-Please share the full written scope and availability for my property in Accra / Tema.`;
-
-      waBtn.href = createWhatsAppUrl({ customMessage: message });
-    }
-  };
-
-  tierCards.forEach(card => {
-    card.addEventListener('click', () => {
-      tierCards.forEach(c => c.classList.remove('active'));
-      card.classList.add('active');
-      selectedTier = card.dataset.tier || 'careEssential';
-      updateEstimator();
-    });
-  });
-
-  updateEstimator();
-}
-
-/**
- * 5. Interactive Suburb & Geo-Coverage Checker
+ * 4. Interactive Suburb & Geo-Coverage Checker
  */
 function initSuburbCoverageChecker() {
   const chips = document.querySelectorAll('.suburb-chip');
@@ -556,49 +493,7 @@ function initSuburbCoverageChecker() {
 }
 
 /**
- * 6. Animated Stats Counter with IntersectionObserver
- */
-function initAnimatedStatsCounter() {
-  const statNumbers = document.querySelectorAll('[data-counter-target]');
-  if (!statNumbers.length || !('IntersectionObserver' in window)) return;
-
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        const target = parseInt(el.getAttribute('data-counter-target'), 10);
-        const prefix = el.getAttribute('data-counter-prefix') || '';
-        const suffix = el.getAttribute('data-counter-suffix') || '';
-        const duration = 1500;
-        const start = 0;
-        const startTime = performance.now();
-
-        const updateCounter = (currentTime) => {
-          const elapsed = currentTime - startTime;
-          const progress = Math.min(elapsed / duration, 1);
-          const easeProgress = 1 - Math.pow(1 - progress, 3);
-          const current = Math.floor(start + (target - start) * easeProgress);
-
-          el.textContent = `${prefix}${current}${suffix}`;
-
-          if (progress < 1) {
-            requestAnimationFrame(updateCounter);
-          } else {
-            el.textContent = `${prefix}${target}${suffix}`;
-          }
-        };
-
-        requestAnimationFrame(updateCounter);
-        obs.unobserve(el);
-      }
-    });
-  }, { threshold: 0.3 });
-
-  statNumbers.forEach(num => observer.observe(num));
-}
-
-/**
- * 7. CIVITAS SMART QUOTE — Mounts the fairness engine into #smartQuoteMount or #smartQuoteApp
+ * 5. CIVITAS SMART QUOTE — Mounts the fairness engine into #smartQuoteMount or #smartQuoteApp
  */
 function initSmartQuote() {
   const mount = document.getElementById('smartQuoteMount') || document.getElementById('smartQuoteApp');
@@ -607,31 +502,7 @@ function initSmartQuote() {
 }
 
 /**
- * 8. Live Civitas Digital Inspection Report Simulator
- */
-function initReportSimulator() {
-  const container = document.getElementById('reportSimulator');
-  if (!container) return;
-
-  const tabBtns = container.querySelectorAll('.report-tab-btn');
-  const panes = container.querySelectorAll('.report-pane');
-
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-tab');
-
-      tabBtns.forEach(b => b.classList.remove('active'));
-      panes.forEach(p => p.classList.remove('active'));
-
-      btn.classList.add('active');
-      const activePane = container.querySelector(`.report-pane[data-pane="${target}"]`);
-      if (activePane) activePane.classList.add('active');
-    });
-  });
-}
-
-/**
- * 9. Interactive Global WhatsApp Widget (using strictly list prices from PRICE_LIST, no promo codes)
+ * 6. Interactive Global WhatsApp Widget (using strictly list prices from PRICE_LIST, no promo codes)
  */
 function initGlobalWhatsAppWidget() {
   if (document.getElementById('civitasWhatsAppWidget')) return;

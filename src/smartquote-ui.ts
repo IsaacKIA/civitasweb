@@ -430,9 +430,9 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
           <!-- STEP 1: SERVICE -->
           <section class="sq2-step-section ${currentStep === 1 ? "active" : ""}" aria-labelledby="sq2Step1Heading">
             <div class="sq2-step-title-group">
-              <span class="sq2-step-kicker">Step 01 of 05 &bull; Cleaning Scope</span>
+              <span class="sq2-step-kicker">Step 1 of 5</span>
               <h3 id="sq2Step1Heading">Choose your cleaning service</h3>
-              <p class="sq2-step-help">Every price follows a clear written scope. Not sure which tier fits? Select "Not sure — help me choose".</p>
+              <p class="sq2-step-help">Pick a cleaning tier below, or answer 3 quick questions if you are not sure.</p>
             </div>
 
             <div class="sq2-choices-grid">
@@ -445,9 +445,9 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
               >
                 <div class="sq2-choice-top">
                   <span class="sq2-choice-title">Not sure — help me choose</span>
-                  <span class="sq2-choice-badge">3 quick questions</span>
+                  <span class="sq2-choice-badge">3 questions</span>
                 </div>
-                <p class="sq2-choice-desc">Answer 3 short questions about your property and we will recommend the right scope.</p>
+                <p class="sq2-choice-desc">Tell us about your home and we will suggest the best fit.</p>
               </button>
             </div>
 
@@ -503,9 +503,9 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
           <!-- STEP 2: PROPERTY -->
           <section class="sq2-step-section ${currentStep === 2 ? "active" : ""}" aria-labelledby="sq2Step2Heading">
             <div class="sq2-step-title-group">
-              <span class="sq2-step-kicker">Step 02 of 05 &bull; Property Profile</span>
-              <h3 id="sq2Step2Heading">Property size &amp; bathrooms</h3>
-              <p class="sq2-step-help">Select your bedroom count and total bathrooms.</p>
+              <span class="sq2-step-kicker">Step 2 of 5</span>
+              <h3 id="sq2Step2Heading">Bedrooms &amp; bathrooms</h3>
+              <p class="sq2-step-help">Select how many bedrooms and bathrooms your home has.</p>
             </div>
 
             <div class="sq2-field-group">
@@ -574,9 +574,9 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
           <!-- STEP 3: ADD-ONS -->
           <section class="sq2-step-section ${currentStep === 3 ? "active" : ""}" aria-labelledby="sq2Step3Heading">
             <div class="sq2-step-title-group">
-              <span class="sq2-step-kicker">Step 03 of 05 &bull; Custom Scope</span>
-              <h3 id="sq2Step3Heading">Optional add-ons</h3>
-              <p class="sq2-step-help">Tick any extra items you want included in your written scope. Adjust quantities where needed.</p>
+              <span class="sq2-step-kicker">Step 3 of 5</span>
+              <h3 id="sq2Step3Heading">Optional extras</h3>
+              <p class="sq2-step-help">Add inside-appliance or exterior washes if needed.</p>
             </div>
             <div class="sq2-addons-list">
               ${addonsHtml}
@@ -586,10 +586,10 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
           <!-- STEP 4: CONDITIONS -->
           <section class="sq2-step-section ${currentStep === 4 ? "active" : ""}" aria-labelledby="sq2Step4Heading">
             <div class="sq2-step-title-group">
-              <span class="sq2-step-kicker">Step 04 of 05 &bull; Transparency Check</span>
-              <h3 id="sq2Step4Heading">Site conditions</h3>
+              <span class="sq2-step-kicker">Step 4 of 5</span>
+              <h3 id="sq2Step4Heading">Anything we should know?</h3>
               <p class="sq2-step-help">
-                Do any of the following apply? <strong>These do not change your price silently.</strong> If any is ticked, your quote is marked "Needs confirmation" and we tell you clearly which item may affect the final quote and why.
+                Tick any condition that applies. Your price does not change automatically — we simply review and confirm with you first.
               </p>
             </div>
             <div class="sq2-conditions-list">
@@ -600,9 +600,9 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
           <!-- STEP 5: LOCATION, DATE & CONTACT -->
           <section class="sq2-step-section ${currentStep === 5 ? "active" : ""}" aria-labelledby="sq2Step5Heading">
             <div class="sq2-step-title-group">
-              <span class="sq2-step-kicker">Step 05 of 05 &bull; Schedule &amp; Lock</span>
-              <h3 id="sq2Step5Heading">Location, preferred date &amp; contact</h3>
-              <p class="sq2-step-help">Local transport within Accra and Tema is included in our cleaning prices.</p>
+              <span class="sq2-step-kicker">Step 5 of 5</span>
+              <h3 id="sq2Step5Heading">Where &amp; when?</h3>
+              <p class="sq2-step-help">Enter your neighborhood and contact details to lock in your quote for 14 days.</p>
             </div>
 
             <div class="sq2-field-group">
@@ -723,13 +723,12 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
           }
         </div>
 
-        <!-- Right Column: Iconic Architectural Scope & Quote Certificate -->
+        <!-- Right Column: Live Quote Summary -->
         <aside class="sq2-quote-card" aria-label="Your Itemised Smart Quote">
-          <!-- Obsidian-Emerald & Champagne-Gold Certificate Crest -->
           <div class="sq2-cert-banner">
             <div class="sq2-cert-top-row">
               <div>
-                <span class="sq2-cert-kicker">Official Scope Certificate</span>
+                <span class="sq2-cert-kicker">Your Quote Summary</span>
                 <span class="sq2-ref-label">Ref: <strong>${escapeHtml(quote.reference)}</strong></span>
               </div>
               <span class="sq2-status-badge sq2-status-${quote.status}">
@@ -739,8 +738,8 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
 
             <div class="sq2-cert-total-row">
               <div>
-                <span class="sq2-cert-total-label">Total Quoted (${escapeHtml(quote.currency)})</span>
-                <span class="sq2-valid-label">Valid ${PRICE_LIST.policy.quoteValidDays} days &bull; Until ${escapeHtml(quote.validUntil)}</span>
+                <span class="sq2-cert-total-label">Estimated Total (${escapeHtml(quote.currency)})</span>
+                <span class="sq2-valid-label">Locked for ${PRICE_LIST.policy.quoteValidDays} days &bull; Until ${escapeHtml(quote.validUntil)}</span>
               </div>
               <strong class="sq2-total-amount">
                 ${quote.isStartingTotal ? "From " : ""}${formatPrice(quote.total)}
@@ -753,7 +752,7 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
 
             <!-- Itemised Lines -->
             <div class="sq2-lines-section">
-              <h4>Itemised Price Breakdown</h4>
+              <h4>Price Breakdown</h4>
               <ul class="sq2-lines-list">
                 ${quoteLinesHtml}
               </ul>
@@ -765,35 +764,35 @@ export function mountSmartQuoteApp(container: HTMLElement): void {
               quote.status === "needs_confirmation"
                 ? `
                 <div class="sq2-confirmation-box" role="status">
-                  <strong>Why this quote needs confirmation:</strong>
+                  <strong>To confirm before booking:</strong>
                   <ul>
                     ${quote.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}
                   </ul>
                   <p class="sq2-confirm-promise">${escapeHtml(quote.confirmationPromiseText)}</p>
                 </div>
               `
-                : `<div class="sq2-instant-note">&#10003; ${escapeHtml(quote.confirmationPromiseText)}</div>`
+                : `<div class="sq2-instant-note">&#10003; Supplies &amp; local Accra/Tema transport included.</div>`
             }
 
-            <!-- Primary Action Buttons (Always visible above the fold) -->
+            <!-- Primary Action Buttons -->
             <div class="sq2-actions-stack">
               <button type="button" class="btn btn-whatsapp sq2-action-btn sq2-book-btn" id="sq2BookWhatsAppBtn">
-                Accept and book via WhatsApp &rarr;
+                Book on WhatsApp &rarr;
               </button>
               <div class="sq2-secondary-actions">
                 <button type="button" class="btn btn-secondary sq2-action-btn" id="sq2DownloadPdfBtn">
                   Download PDF
                 </button>
                 <button type="button" class="btn btn-secondary sq2-action-btn" id="sq2EmailQuoteBtn">
-                  Email me this quote
+                  Email Quote
                 </button>
               </div>
             </div>
 
-            <!-- Collapsible Scope & Terms Drawer (keeps certificate compact while preserving 100% transparency) -->
-            <details class="sq2-scope-drawer" open>
+            <!-- Collapsible Scope & Terms Drawer (collapsed by default to keep UI clean) -->
+            <details class="sq2-scope-drawer">
               <summary class="sq2-scope-drawer-summary">
-                <span>Written Scope (${quote.includedScope.length} Included &bull; ${quote.exclusions.length} Excluded) &amp; Terms</span>
+                <span>View Included Checklist (${quote.includedScope.length} tasks) &amp; Terms</span>
                 <span class="sq2-drawer-chevron" aria-hidden="true">&#9662;</span>
               </summary>
 
