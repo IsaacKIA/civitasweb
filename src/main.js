@@ -287,6 +287,8 @@ function initVideoShowcaseModal() {
 
   const openVideoModal = (videoSrc) => {
     if (!videoSrc || !videoPlayer) return;
+    // Only allow same-origin /assets/ video paths
+    if (!videoSrc.startsWith('/assets/')) return;
     videoPlayer.src = videoSrc;
     modal.classList.add('open');
     modal.classList.add('active');

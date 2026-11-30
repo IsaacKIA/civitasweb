@@ -46,7 +46,8 @@ export function mountAdminQuotesApp(container: HTMLElement): void {
                 type="password"
                 id="admPasscodeInput"
                 class="sq2-input"
-                placeholder="Enter team passcode (default: civitas-team)"
+                placeholder="Enter team passcode"
+                autocomplete="current-password"
                 required
               />
             </div>
@@ -66,8 +67,12 @@ export function mountAdminQuotesApp(container: HTMLElement): void {
           const envPass = (
             import.meta as unknown as { env?: Record<string, string> }
           ).env?.VITE_ADMIN_PASSCODE;
-          const expected = envPass || "civitas-team";
-          if (val === expected) {
+          if (!envPass) {
+            authError = "Admin passcode is not configured in this environment. Set VITE_ADMIN_PASSCODE to enable login.";
+            render();
+            return;
+          }
+          if (val === envPass) {
             isAuthenticated = true;
             authError = "";
             if (typeof sessionStorage !== "undefined") {

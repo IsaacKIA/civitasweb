@@ -3,6 +3,8 @@
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /ops/
 Disallow: /404.html
 
 # XML Sitemap Location
