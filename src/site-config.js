@@ -1,4 +1,4 @@
-/**
+﻿/**
  * CIVITAS ESTATE & MAINTENANCE
  * Global Site Configuration & Business Data Engine
  */
@@ -56,7 +56,7 @@ export const SITE_CONFIG = {
       url: '/services/civitas-fix/',
       badge: 'Immediate Upkeep',
       accent: 'emerald',
-      image: '/assets/Images/Plumbing work.png',
+      image: '/assets/Images/Plumbing work.webp',
       categories: [
         {
           title: 'Cleaning Services',
@@ -85,7 +85,7 @@ export const SITE_CONFIG = {
       url: '/services/civitas-care/',
       badge: 'Monthly Care',
       accent: 'terracotta',
-      image: '/assets/Images/maintenance officer.png',
+      image: '/assets/Images/maintenance officer.webp',
       plans: [
         {
           id: 'care-essential',
@@ -130,7 +130,7 @@ export const SITE_CONFIG = {
       url: '/services/property-watch/',
       badge: 'Diaspora & Remote Oversight',
       accent: 'emerald',
-      image: '/assets/Images/electrical inspection.png',
+      image: '/assets/Images/Security camera expert.webp',
       plans: [
         {
           id: 'watch-monthly',
@@ -198,7 +198,7 @@ export const SITE_CONFIG = {
       readTime: '4 min read',
       date: 'November 2026',
       excerpt: 'Routine sweeping and mopping maintain appearances, but deep cleaning targets built-up grease, bathroom scale, and window tracks.',
-      image: '/assets/Images/Commercial cleaning.png'
+      image: '/assets/Images/Commercial cleaning.webp'
     },
     {
       slug: 'seven-maintenance-checks-for-landlords',
@@ -207,7 +207,7 @@ export const SITE_CONFIG = {
       readTime: '5 min read',
       date: 'November 2026',
       excerpt: 'A practical, structured checklist for monitoring plumbing pressure, electrical earthing, roof seals, and drainage before minor faults become costly repairs.',
-      image: '/assets/Images/Meter checking.png'
+      image: '/assets/Images/Meter checking.webp'
     },
     {
       slug: 'preparing-rental-property-for-new-tenant',
@@ -216,7 +216,7 @@ export const SITE_CONFIG = {
       readTime: '5 min read',
       date: 'November 2026',
       excerpt: 'Clean handovers prevent disputes. Here is the step-by-step cleaning, hardware inspection, and handover documentation guide for Ghanaian landlords.',
-      image: '/assets/Images/Helper cleaner.png'
+      image: '/assets/Images/Helper cleaner.webp'
     },
     {
       slug: 'managing-property-from-abroad',
@@ -225,7 +225,7 @@ export const SITE_CONFIG = {
       readTime: '6 min read',
       date: 'November 2026',
       excerpt: 'Practical strategies for Ghanaian non-residents to verify property condition with dated photos and maintain clear records across time zones.',
-      image: '/assets/Images/architectural design.png'
+      image: '/assets/Images/Security camera expert.webp'
     },
     {
       slug: 'why-preventive-maintenance-matters',
@@ -234,7 +234,7 @@ export const SITE_CONFIG = {
       readTime: '4 min read',
       date: 'November 2026',
       excerpt: 'Fixing leaks, servicing air conditioners, and checking roof seals periodically costs a fraction of emergency water damage restoration.',
-      image: '/assets/Images/maintenance officer.png'
+      image: '/assets/Images/maintenance officer.webp'
     },
     {
       slug: 'common-maintenance-mistakes-to-avoid',
@@ -243,7 +243,7 @@ export const SITE_CONFIG = {
       readTime: '5 min read',
       date: 'November 2026',
       excerpt: 'From postponing slow plumbing leaks to neglecting electrical earthing tests in humid coastal climates, here are pitfalls that degrade property value.',
-      image: '/assets/Images/electrical inspection.png'
+      image: '/assets/Images/electrical routing fault detection.webp'
     },
     {
       slug: 'how-to-prepare-your-home-for-cleaning',
@@ -252,7 +252,7 @@ export const SITE_CONFIG = {
       readTime: '3 min read',
       date: 'November 2026',
       excerpt: 'Simple steps to clear personal items, secure valuables, and communicate specific priorities to ensure your cleaning team works efficiently.',
-      image: '/assets/Images/glass cleaning.png'
+      image: '/assets/Images/glass cleaning.webp'
     },
     {
       slug: 'practical-property-inspection-checklist',
@@ -261,7 +261,7 @@ export const SITE_CONFIG = {
       readTime: '5 min read',
       date: 'November 2026',
       excerpt: 'A room-by-room guide to assessing moisture ingress, hairline plaster cracks, window seals, and AC drainage during dry and rainy seasons.',
-      image: '/assets/Images/Painting expert.png'
+      image: '/assets/Images/electrical system inspection.webp'
     }
   ]
 };
