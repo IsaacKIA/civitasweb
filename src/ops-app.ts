@@ -14,6 +14,20 @@ import {
   renderPrintInspectionHtml
 } from './ops/reports.ts';
 import type { Customer, Property, Enquiry, Quote, Job, Assignment, Contractor, Invoice, Payment, Expense } from './ops/types.ts';
+import {
+  getCurrentSession,
+  signInWithEmailPassword,
+  signOutManagement,
+  onManagementAuthChange
+} from './lib/supabase.ts';
+
+function escapeOpsHtml(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 type ActiveTab = 
   | 'dashboard'
@@ -33,6 +47,10 @@ class OpsApp {
   private mountEl: HTMLElement;
   private currentTab: ActiveTab = 'dashboard';
   private selectedCustomerForQuote?: string;
+  private authLoading = true;
+  private userEmail: string | null = null;
+  private authError = '';
+  private authSubmitting = false;
 
   constructor(mountId: string) {
     const el = document.getElementById(mountId);
@@ -41,10 +59,108 @@ class OpsApp {
 
     // Listen to changes in the store
     opsStore.subscribe(() => {
-      this.render();
+      if (this.userEmail) {
+        this.render();
+      }
     });
 
     this.render();
+    void this.initAuth();
+  }
+
+  private async initAuth(): Promise<void> {
+    const session = await getCurrentSession();
+    this.applySession(session?.user?.email ?? null);
+
+    onManagementAuthChange((nextSession) => {
+      const nextEmail = nextSession?.user?.email ?? null;
+      if (nextEmail !== this.userEmail || this.authLoading) {
+        this.applySession(nextEmail);
+      }
+    });
+  }
+
+  private applySession(email: string | null): void {
+    const wasSignedIn = Boolean(this.userEmail);
+    this.userEmail = email;
+    this.authLoading = false;
+    this.authError = '';
+    this.authSubmitting = false;
+
+    if (email) {
+      opsStore.setCloudSyncEnabled(true, email);
+      if (!wasSignedIn) {
+        void opsStore.pullFromCloud();
+      }
+    } else {
+      opsStore.setCloudSyncEnabled(false, null);
+    }
+    this.render();
+  }
+
+  private renderAuthGate(): void {
+    if (this.authLoading) {
+      this.mountEl.innerHTML = `
+        <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #04251F; color: #fff; font-family: system-ui, -apple-system, sans-serif;">
+          <div style="text-align: center; padding: 32px;">
+            <img src="/assets/logos/Civitas_Official_Logo_Web.webp" alt="Civitas" style="height: 44px; margin-bottom: 16px; filter: brightness(0) invert(1);" onerror="this.style.display='none'">
+            <div style="font-size: 14px; color: #a7f3d0; font-weight: 600;">Verifying Civitas Management Session…</div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    this.mountEl.innerHTML = `
+      <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #04251F 0%, #075545 100%); padding: 24px; font-family: system-ui, -apple-system, sans-serif;">
+        <div style="width: 100%; max-width: 420px; background: #ffffff; border-radius: 16px; padding: 32px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);">
+          <div style="text-align: center; margin-bottom: 24px;">
+            <img src="/assets/logos/Civitas_Official_Logo_Web.webp" alt="Civitas Estate & Maintenance" style="height: 44px; margin: 0 auto 12px; display: block;" onerror="this.style.display='none'">
+            <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #C2593F; margin-bottom: 6px;">Management Portal Only</div>
+            <h1 style="font-size: 22px; font-weight: 800; color: #04251F; margin: 0 0 6px 0;">Executive Sign In</h1>
+            <p style="font-size: 13px; color: #64748b; margin: 0;">Sign in with your Supabase management account to access Civitas Operations &amp; Financial Controls.</p>
+          </div>
+
+          <form id="opsAuthForm" style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label for="opsAuthEmail" style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px;">Management Email</label>
+              <input id="opsAuthEmail" type="email" required autocomplete="email" placeholder="ceo@civitasestate.com" style="width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+            </div>
+            <div>
+              <label for="opsAuthPassword" style="display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px;">Password</label>
+              <input id="opsAuthPassword" type="password" required autocomplete="current-password" placeholder="Enter your password" style="width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;">
+            </div>
+            ${this.authError ? `<div role="alert" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; font-weight: 600;">${escapeOpsHtml(this.authError)}</div>` : ''}
+            <button type="submit" ${this.authSubmitting ? 'disabled' : ''} style="margin-top: 6px; padding: 12px; border: none; border-radius: 8px; background: #075545; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer;">
+              ${this.authSubmitting ? 'Signing in…' : 'Sign In to Operations'}
+            </button>
+          </form>
+
+          <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #64748b;">
+            <span>Secured by Supabase Auth</span>
+            <a href="/" style="color: #075545; font-weight: 600; text-decoration: none;">&larr; Back to Site</a>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const form = document.getElementById('opsAuthForm') as HTMLFormElement | null;
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = (document.getElementById('opsAuthEmail') as HTMLInputElement)?.value || '';
+      const password = (document.getElementById('opsAuthPassword') as HTMLInputElement)?.value || '';
+      this.authSubmitting = true;
+      this.authError = '';
+      this.renderAuthGate();
+      const { user, error } = await signInWithEmailPassword(email, password);
+      if (error || !user) {
+        this.authSubmitting = false;
+        this.authError = error || 'Invalid email or password.';
+        this.renderAuthGate();
+        return;
+      }
+      this.applySession(user.email || email);
+    });
   }
 
   public setTab(tab: ActiveTab): void {
@@ -53,11 +169,27 @@ class OpsApp {
   }
 
   public render(): void {
+    if (this.authLoading || !this.userEmail) {
+      this.renderAuthGate();
+      return;
+    }
+
     const state = opsStore.getState();
     const settings = state.settings;
     const mgmt = opsStore.getManagementAccounts();
     const evaluation = opsStore.getChecksEvaluation();
     const currency = settings.currencySymbol;
+    const syncInfo = opsStore.getSyncInfo();
+    const syncBadge =
+      syncInfo.status === 'synced'
+        ? { bg: 'rgba(16,185,129,0.2)', color: '#a7f3d0', text: 'Cloud Synced' }
+        : syncInfo.status === 'syncing'
+        ? { bg: 'rgba(59,130,246,0.2)', color: '#bfdbfe', text: 'Syncing…' }
+        : syncInfo.status === 'uninitialized'
+        ? { bg: 'rgba(245,158,11,0.25)', color: '#fde68a', text: 'Run SQL Schema' }
+        : syncInfo.status === 'error'
+        ? { bg: 'rgba(239,68,68,0.25)', color: '#fecaca', text: 'Sync Error' }
+        : { bg: 'rgba(255,255,255,0.1)', color: '#e2e8f0', text: 'Local Cache' };
 
     this.mountEl.innerHTML = `
       <!-- Top Navigation & Branding -->
@@ -85,6 +217,15 @@ class OpsApp {
               Year: <strong>${settings.reportingYear}</strong> &bull; Date: <strong>${settings.reportDateOverride || 'Today'}</strong>
             </div>
 
+            <div style="font-size: 11px; background: ${syncBadge.bg}; padding: 5px 10px; border-radius: 4px; color: ${syncBadge.color}; font-weight: 700;" title="${escapeOpsHtml(syncInfo.error || (syncInfo.lastSyncedAt ? 'Last synced: ' + syncInfo.lastSyncedAt : 'Supabase Cloud Sync'))}">
+              &bull; ${syncBadge.text}
+            </div>
+            <div style="font-size: 11px; background: rgba(255, 255, 255, 0.08); padding: 5px 10px; border-radius: 4px; color: #e2e8f0;">
+              ${escapeOpsHtml(this.userEmail)}
+            </div>
+            <button id="btnSyncCloud" class="btn-brand-outline" style="color: #a7f3d0; border-color: rgba(167,243,208,0.4); font-size: 11px;">
+              Sync Now
+            </button>
             <button id="btnPreloadDemo" class="btn-brand-outline" style="color: #ffffff; border-color: rgba(255,255,255,0.4); font-size: 11px;">
               Preload Demo
             </button>
@@ -94,8 +235,18 @@ class OpsApp {
             <button id="btnExportJson" class="btn-brand-outline" style="color: #ffffff; border-color: rgba(255,255,255,0.4); font-size: 11px;">
               Backup JSON
             </button>
+            <button id="btnOpsSignOut" class="btn-brand-outline" style="color: #fde68a; border-color: rgba(253,230,138,0.4); font-size: 11px;">
+              Sign Out
+            </button>
           </div>
         </div>
+        ${
+          syncInfo.error
+            ? `<div style="background: #78350f; color: #fef3c7; font-size: 12px; padding: 8px 20px; text-align: center;">
+                Supabase Notice: ${escapeOpsHtml(syncInfo.error)}
+              </div>`
+            : ''
+        }
       </header>
 
       <!-- Navigation Tabs -->
@@ -1369,6 +1520,19 @@ class OpsApp {
     });
 
     // Top action buttons
+    document.getElementById('btnSyncCloud')?.addEventListener('click', async () => {
+      const ok = await opsStore.pushToCloud();
+      if (!ok) {
+        const info = opsStore.getSyncInfo();
+        if (info.error) alert(`Supabase Sync: ${info.error}`);
+      }
+    });
+
+    document.getElementById('btnOpsSignOut')?.addEventListener('click', async () => {
+      await signOutManagement();
+      this.applySession(null);
+    });
+
     document.getElementById('btnPreloadDemo')?.addEventListener('click', () => {
       if (confirm('Preload verified demonstration dataset with full transactions, jobs, and financial history?')) {
         opsStore.loadState(createDemoState());

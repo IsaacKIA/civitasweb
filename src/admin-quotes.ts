@@ -6,14 +6,19 @@ import {
 import { buildQuote } from "./lib/quote.ts";
 import {
   listSavedQuotes,
+  fetchRemoteQuotes,
   saveQuoteRecord,
   updateQuoteAdminStatus,
   adjustSavedQuotePrice,
   computeQuoteMetrics,
   type SavedQuoteAdminStatus,
 } from "./lib/quotes-store.ts";
-
-const ADMIN_SESSION_KEY = "civitas_admin_authenticated_v1";
+import {
+  getCurrentSession,
+  signInWithEmailPassword,
+  signOutManagement,
+  onManagementAuthChange,
+} from "./lib/supabase.ts";
 
 function escapeHtml(str: string): string {
   return str
@@ -24,65 +29,97 @@ function escapeHtml(str: string): string {
 }
 
 export function mountAdminQuotesApp(container: HTMLElement): void {
-  let isAuthenticated =
-    typeof sessionStorage !== "undefined" &&
-    sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
+  let authLoading = true;
+  let userEmail: string | null = null;
   let authError = "";
+  let authSubmitting = false;
   let statusFilter: "ALL" | SavedQuoteAdminStatus = "ALL";
   let activeAdjustRef: string | null = null;
   let actionFeedback = "";
+  let syncNote = "";
+
+  const refreshFromCloud = async () => {
+    const res = await fetchRemoteQuotes();
+    if (res.synced) {
+      syncNote = "Synced with Supabase";
+    } else if (res.error) {
+      syncNote = `Local cache (${res.error})`;
+    }
+    render();
+  };
 
   const render = () => {
-    if (!isAuthenticated) {
+    if (authLoading) {
+      container.innerHTML = `
+        <div class="adm-auth-card" role="status">
+          <span class="eyebrow eyebrow-emerald">Internal Team Portal</span>
+          <h2>Checking Management Session…</h2>
+          <p class="muted">Connecting to Supabase authentication.</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (!userEmail) {
       container.innerHTML = `
         <div class="adm-auth-card" role="region" aria-labelledby="admAuthTitle">
           <span class="eyebrow eyebrow-emerald">Internal Team Portal</span>
           <h2 id="admAuthTitle">Civitas Quotes Administration</h2>
-          <p class="muted">Enter the team access passcode to review saved Smart Quotes, update booking status, and confirm custom quotations.</p>
+          <p class="muted">Sign in with your Supabase management email and password to review saved Smart Quotes, update booking status, and confirm custom quotations.</p>
           <form id="admLoginForm" class="adm-login-form">
             <div class="sq2-field-group">
-              <label for="admPasscodeInput">Team Passcode</label>
+              <label for="admEmailInput">Management Email</label>
+              <input
+                type="email"
+                id="admEmailInput"
+                class="sq2-input"
+                placeholder="ceo@civitasestate.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+            <div class="sq2-field-group">
+              <label for="admPasscodeInput">Password</label>
               <input
                 type="password"
                 id="admPasscodeInput"
                 class="sq2-input"
-                placeholder="Enter team passcode"
+                placeholder="Enter your password"
                 autocomplete="current-password"
                 required
               />
             </div>
             ${authError ? `<div class="sq2-feedback sq2-feedback-error" role="alert">${escapeHtml(authError)}</div>` : ""}
-            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.75rem;">Unlock Quotes Dashboard</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.75rem;" ${authSubmitting ? "disabled" : ""}>${authSubmitting ? "Signing in…" : "Sign In to Quotes Dashboard"}</button>
           </form>
         </div>
       `;
 
       const form = container.querySelector<HTMLFormElement>("#admLoginForm");
-      const input =
+      const emailInput =
+        container.querySelector<HTMLInputElement>("#admEmailInput");
+      const passInput =
         container.querySelector<HTMLInputElement>("#admPasscodeInput");
-      if (form && input) {
-        form.addEventListener("submit", (e) => {
+      if (form && emailInput && passInput) {
+        form.addEventListener("submit", async (e) => {
           e.preventDefault();
-          const val = input.value.trim();
-          const envPass = (
-            import.meta as unknown as { env?: Record<string, string> }
-          ).env?.VITE_ADMIN_PASSCODE;
-          if (!envPass) {
-            authError = "Admin passcode is not configured in this environment. Set VITE_ADMIN_PASSCODE to enable login.";
+          authSubmitting = true;
+          authError = "";
+          render();
+          const { user, error } = await signInWithEmailPassword(
+            emailInput.value,
+            passInput.value
+          );
+          if (error || !user) {
+            authSubmitting = false;
+            authError = error || "Invalid email or password.";
             render();
             return;
           }
-          if (val === envPass) {
-            isAuthenticated = true;
-            authError = "";
-            if (typeof sessionStorage !== "undefined") {
-              sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
-            }
-            render();
-          } else {
-            authError = "Incorrect passcode. Please try again.";
-            render();
-          }
+          authSubmitting = false;
+          userEmail = user.email || emailInput.value.trim();
+          authError = "";
+          await refreshFromCloud();
         });
       }
       return;
@@ -190,12 +227,14 @@ export function mountAdminQuotesApp(container: HTMLElement): void {
           <div>
             <span class="eyebrow eyebrow-emerald">Quarterly Price Review &amp; Operations</span>
             <h2>Internal Quotes &amp; Win-Rate Tracker</h2>
-            <p class="muted">${escapeHtml(PRICE_VERSION_LINE)}</p>
+            <p class="muted">${escapeHtml(PRICE_VERSION_LINE)} &bull; Signed in as <strong>${escapeHtml(userEmail)}</strong>${syncNote ? ` &bull; ${escapeHtml(syncNote)}` : ""}</p>
           </div>
           <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="admRefreshCloudBtn">Sync Quotes</button>
             <button type="button" class="btn btn-secondary btn-sm" id="admSeedSampleBtn">+ Add Sample Quote</button>
+            <a href="/ops/" class="btn btn-secondary btn-sm">Ops Portal</a>
             <a href="/get-a-quote/" class="btn btn-primary btn-sm">Open Customer Smart Quote</a>
-            <button type="button" class="btn btn-secondary btn-sm" id="admLogoutBtn">Lock Portal</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="admLogoutBtn">Sign Out</button>
           </div>
         </div>
 
@@ -356,18 +395,49 @@ export function mountAdminQuotesApp(container: HTMLElement): void {
       });
     }
 
+    const refreshBtn = container.querySelector<HTMLElement>("#admRefreshCloudBtn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", async () => {
+        actionFeedback = "";
+        await refreshFromCloud();
+      });
+    }
+
     const logoutBtn = container.querySelector<HTMLElement>("#admLogoutBtn");
     if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        isAuthenticated = false;
-        if (typeof sessionStorage !== "undefined") {
-          sessionStorage.removeItem(ADMIN_SESSION_KEY);
-        }
+      logoutBtn.addEventListener("click", async () => {
+        await signOutManagement();
+        userEmail = null;
+        actionFeedback = "";
+        syncNote = "";
         render();
       });
     }
   };
 
   render();
+
+  void (async () => {
+    const session = await getCurrentSession();
+    authLoading = false;
+    userEmail = session?.user?.email ?? null;
+    if (userEmail) {
+      await refreshFromCloud();
+    } else {
+      render();
+    }
+
+    onManagementAuthChange((nextSession) => {
+      const nextEmail = nextSession?.user?.email ?? null;
+      if (nextEmail !== userEmail) {
+        userEmail = nextEmail;
+        if (userEmail) {
+          void refreshFromCloud();
+        } else {
+          render();
+        }
+      }
+    });
+  })();
 }
 

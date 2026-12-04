@@ -5,6 +5,7 @@ import {
   type QuoteResult,
   type QuoteChangeLogEntry,
 } from "./quote.ts";
+import { getSupabaseClient } from "./supabase.ts";
 
 export type SavedQuoteAdminStatus =
   | "Pending"
@@ -147,7 +148,66 @@ function writeSavedQuotes(records: SavedQuoteRecord[]): void {
 }
 
 /**
- * Saves a quote snapshot (including price_list_version) to storage and optionally Supabase if configured.
+ * Pushes a single saved quote record to Supabase (non-blocking fallback when offline).
+ */
+async function syncQuoteToSupabase(record: SavedQuoteRecord): Promise<void> {
+  try {
+    const client = getSupabaseClient();
+    if (!client) return;
+    await client.from("quotes").upsert(record, { onConflict: "reference" });
+  } catch {
+    // Non-blocking fallback to local storage when offline or table not initialized
+  }
+}
+
+/**
+ * Fetches quotes from Supabase (requires authenticated management session per RLS)
+ * and merges them with local storage cache.
+ */
+export async function fetchRemoteQuotes(): Promise<{
+  quotes: SavedQuoteRecord[];
+  synced: boolean;
+  error?: string;
+}> {
+  const local = listSavedQuotes();
+  const client = getSupabaseClient();
+  if (!client) {
+    return { quotes: local, synced: false };
+  }
+  try {
+    const { data, error } = await client
+      .from("quotes")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      return { quotes: local, synced: false, error: error.message };
+    }
+
+    const remote = (Array.isArray(data) ? data : []) as SavedQuoteRecord[];
+    const mergedMap = new Map<string, SavedQuoteRecord>();
+    for (const q of local) {
+      if (q?.reference) mergedMap.set(q.reference, q);
+    }
+    for (const q of remote) {
+      if (q?.reference) mergedMap.set(q.reference, q);
+    }
+    const merged = Array.from(mergedMap.values()).sort((a, b) =>
+      (b.created_at || "").localeCompare(a.created_at || "")
+    );
+    writeSavedQuotes(merged);
+    return { quotes: merged, synced: true };
+  } catch (err) {
+    return {
+      quotes: local,
+      synced: false,
+      error: err instanceof Error ? err.message : "Failed to fetch quotes",
+    };
+  }
+}
+
+/**
+ * Saves a quote snapshot (including price_list_version) to storage and Supabase if configured.
  * Never stores payment details.
  */
 export async function saveQuoteRecord(
@@ -199,26 +259,7 @@ export async function saveQuoteRecord(
   }
   writeSavedQuotes(existing);
 
-  // Optional Supabase REST sync if public anon credentials are provided via Vite env
-  try {
-    const env = (import.meta as unknown as { env?: Record<string, string> }).env;
-    const supabaseUrl = env?.VITE_SUPABASE_URL;
-    const supabaseAnonKey = env?.VITE_SUPABASE_ANON_KEY;
-    if (supabaseUrl && supabaseAnonKey && typeof fetch !== "undefined") {
-      await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/quotes`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
-          Prefer: "resolution=merge-duplicates",
-        },
-        body: JSON.stringify(record),
-      });
-    }
-  } catch {
-    // Non-blocking fallback to local storage when offline or Supabase is not configured
-  }
+  await syncQuoteToSupabase(record);
 
   return record;
 }
@@ -232,6 +273,7 @@ export function updateQuoteAdminStatus(
   if (idx < 0) return null;
   quotes[idx].admin_status = adminStatus;
   writeSavedQuotes(quotes);
+  void syncQuoteToSupabase(quotes[idx]);
   return quotes[idx];
 }
 
@@ -297,6 +339,7 @@ export function adjustSavedQuotePrice(
 
   current.change_log = dummyResult.changeLog;
   writeSavedQuotes(quotes);
+  void syncQuoteToSupabase(current);
   return current;
 }
 
@@ -309,6 +352,7 @@ export function approveQuoteChangeLog(
   quotes[idx].change_log!.customerApproved = true;
   quotes[idx].admin_status = "Accepted";
   writeSavedQuotes(quotes);
+  void syncQuoteToSupabase(quotes[idx]);
   return quotes[idx];
 }
 
