@@ -76,16 +76,6 @@ import {
 
 import { generateManagementAccounts, type YearManagementAccounts } from './management-accounts.ts';
 import { evaluateControlChecks, type SystemChecksEvaluation } from './checks.ts';
-import { getSupabaseClient } from '../lib/supabase.ts';
-
-export type OpsCloudSyncStatus = 'local' | 'syncing' | 'synced' | 'uninitialized' | 'error';
-
-export interface OpsCloudSyncInfo {
-  status: OpsCloudSyncStatus;
-  lastSyncedAt: string | null;
-  error: string | null;
-  actorEmail: string | null;
-}
 
 export interface AuditLogEntry {
   id: string;
@@ -132,176 +122,14 @@ export interface OpsDatabaseState {
 }
 
 const STORAGE_KEY = 'civitas_ops_store_v2_prod';
-const CLOUD_ROW_ID = 'primary';
 
 export class OpsStore {
   private state: OpsDatabaseState;
   private listeners: Set<() => void> = new Set();
-  private cloudSyncEnabled = false;
-  private cloudActorEmail: string | null = null;
-  private syncStatus: OpsCloudSyncStatus = 'local';
-  private lastSyncedAt: string | null = null;
-  private syncError: string | null = null;
-  private pushTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     this.state = this.loadInitialState();
     this.recalculateAll();
-  }
-
-  public getSyncInfo(): OpsCloudSyncInfo {
-    return {
-      status: this.syncStatus,
-      lastSyncedAt: this.lastSyncedAt,
-      error: this.syncError,
-      actorEmail: this.cloudActorEmail
-    };
-  }
-
-  /**
-   * Enables or disables automatic Supabase cloud persistence for the active management session.
-   */
-  public setCloudSyncEnabled(enabled: boolean, actorEmail?: string | null): void {
-    this.cloudSyncEnabled = enabled;
-    this.cloudActorEmail = enabled ? (actorEmail || null) : null;
-    if (!enabled) {
-      if (this.pushTimer) {
-        clearTimeout(this.pushTimer);
-        this.pushTimer = null;
-      }
-      this.syncStatus = 'local';
-      this.syncError = null;
-    }
-    this.notify();
-  }
-
-  /**
-   * Pulls the latest Operations & Financial Control System state from Supabase (`ops_state`).
-   */
-  public async pullFromCloud(): Promise<boolean> {
-    const client = getSupabaseClient();
-    if (!client || !this.cloudSyncEnabled) return false;
-
-    this.syncStatus = 'syncing';
-    this.syncError = null;
-    this.notify();
-
-    try {
-      const { data, error } = await client
-        .from('ops_state')
-        .select('state, updated_at')
-        .eq('id', CLOUD_ROW_ID)
-        .maybeSingle();
-
-      if (error) {
-        const msg = error.message || 'Failed to read ops_state';
-        const isMissingTable =
-          msg.includes('does not exist') ||
-          msg.includes('Could not find the table') ||
-          error.code === '42P01' ||
-          error.code === 'PGRST205';
-        this.syncStatus = isMissingTable ? 'uninitialized' : 'error';
-        this.syncError = isMissingTable
-          ? 'Run supabase/schema.sql in Supabase SQL Editor to create ops_state & quotes tables.'
-          : msg;
-        this.notify();
-        return false;
-      }
-
-      if (data && data.state && typeof data.state === 'object') {
-        const remote = data.state as Partial<OpsDatabaseState>;
-        this.state = {
-          ...this.getEmptyState(),
-          ...remote,
-          settings: { ...DEFAULT_SETTINGS, ...(remote.settings || {}) }
-        };
-        this.recalculateAll();
-        this.writeLocalCache();
-        this.lastSyncedAt = data.updated_at || new Date().toISOString();
-        this.syncStatus = 'synced';
-        this.syncError = null;
-        this.notify();
-        return true;
-      }
-
-      // Row does not exist yet in Supabase — seed it with current state
-      return await this.pushToCloud();
-    } catch (err) {
-      this.syncStatus = 'error';
-      this.syncError = err instanceof Error ? err.message : 'Cloud sync error';
-      this.notify();
-      return false;
-    }
-  }
-
-  /**
-   * Immediately persists the current OpsDatabaseState snapshot to Supabase (`ops_state`).
-   */
-  public async pushToCloud(): Promise<boolean> {
-    const client = getSupabaseClient();
-    if (!client || !this.cloudSyncEnabled) return false;
-
-    this.syncStatus = 'syncing';
-    this.syncError = null;
-    this.notify();
-
-    try {
-      const nowIso = new Date().toISOString();
-      const { error } = await client.from('ops_state').upsert(
-        {
-          id: CLOUD_ROW_ID,
-          state: this.state,
-          updated_at: nowIso,
-          updated_by: this.cloudActorEmail || 'Founder/CEO'
-        },
-        { onConflict: 'id' }
-      );
-
-      if (error) {
-        const msg = error.message || 'Failed to save ops_state';
-        const isMissingTable =
-          msg.includes('does not exist') ||
-          msg.includes('Could not find the table') ||
-          error.code === '42P01' ||
-          error.code === 'PGRST205';
-        this.syncStatus = isMissingTable ? 'uninitialized' : 'error';
-        this.syncError = isMissingTable
-          ? 'Run supabase/schema.sql in Supabase SQL Editor to create ops_state & quotes tables.'
-          : msg;
-        this.notify();
-        return false;
-      }
-
-      this.lastSyncedAt = nowIso;
-      this.syncStatus = 'synced';
-      this.syncError = null;
-      this.notify();
-      return true;
-    } catch (err) {
-      this.syncStatus = 'error';
-      this.syncError = err instanceof Error ? err.message : 'Cloud push failed';
-      this.notify();
-      return false;
-    }
-  }
-
-  private scheduleCloudPush(): void {
-    if (!this.cloudSyncEnabled || typeof window === 'undefined') return;
-    if (this.pushTimer) clearTimeout(this.pushTimer);
-    this.pushTimer = setTimeout(() => {
-      this.pushTimer = null;
-      void this.pushToCloud();
-    }, 600);
-  }
-
-  private writeLocalCache(): void {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-      } catch (e) {
-        console.error('Failed to save ops store to localStorage:', e);
-      }
-    }
   }
 
   private loadInitialState(): OpsDatabaseState {
@@ -360,9 +188,14 @@ export class OpsStore {
   }
 
   public saveToStorage(): void {
-    this.writeLocalCache();
+    if (typeof window !== 'undefined' && window.localStorage) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+      } catch (e) {
+        console.error('Failed to save ops store to localStorage:', e);
+      }
+    }
     this.notify();
-    this.scheduleCloudPush();
   }
 
   public subscribe(listener: () => void): () => void {

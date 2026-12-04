@@ -1,5 +1,11 @@
-# Robots.txt for Civitas Management Portal (Internal Use Only)
-# https://mos.civitasestate.com
+# Robots.txt for Civitas Estate & Maintenance
+# https://www.civitasestate.com
 
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /admin/
+Disallow: /ops/
+Disallow: /404.html
+
+# XML Sitemap Location
+Sitemap: https://www.civitasestate.com/sitemap.xml

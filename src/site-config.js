@@ -1,4 +1,4 @@
-/**
+﻿/**
  * CIVITAS ESTATE & MAINTENANCE
  * Global Site Configuration & Business Data Engine
  */
@@ -21,7 +21,7 @@ export const SITE_CONFIG = {
     shortName: 'Civitas',
     tagline: 'Smart Living. Sustainable Legacy.',
     positioning: 'Professional property care, dependable maintenance and thoughtful oversight for homes and businesses in Accra and Tema.',
-    url: 'https://mos.civitasestate.com',
+    url: 'https://www.civitasestate.com',
     establishedYear: '2026',
     country: 'Ghana',
     cities: ['Accra', 'Tema']
