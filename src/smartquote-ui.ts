@@ -189,7 +189,7 @@ export function downloadQuotePdf(
 
   <div class="footer">
     <span>${escapeHtml(PRICE_VERSION_LINE)}</span>
-    <span>www.civitasestate.com/get-a-quote</span>
+    <span>mos.civitasestate.com/get-a-quote</span>
   </div>
   <script>
     window.onload = function() { window.print(); };
