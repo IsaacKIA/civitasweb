@@ -31,9 +31,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preload" as="image" href="/assets/Images/expert%20solar%20installations.webp" fetchpriority="high">
 
   <!-- Stylesheet -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="/src/styles/main.css">
 
   <!-- Schema.org Comprehensive Structured Data (Local GEO + Service Offers + AEO FAQ + Speakable) -->
@@ -237,7 +240,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="logo-wrapper" aria-label="Civitas Estate & Maintenance Home">
-        <img src="/assets/logos/Civitas_Official_Logo_Original.png" alt="Civitas Estate & Maintenance" class="logo-image" width="180" height="58">
+        <img src="/assets/logos/Civitas_Logo_Header.webp" alt="Civitas Estate & Maintenance" class="logo-image" width="180" height="58" decoding="async" fetchpriority="high">
       </a>
 
       <nav aria-label="Primary Navigation">
@@ -290,7 +293,7 @@
   <div class="drawer-overlay"></div>
   <aside class="mobile-drawer" aria-label="Mobile Navigation">
     <div class="drawer-header">
-      <img src="/assets/logos/Civitas_Official_Logo_Original.png" alt="Civitas Logo" style="height: 48px;">
+      <img src="/assets/logos/Civitas_Logo_Header.webp" alt="Civitas Logo" style="height: 48px;" decoding="async" fetchpriority="high">
       <button class="drawer-close" aria-label="Close menu">&times;</button>
     </div>
     <ul class="mobile-nav-list">
@@ -319,8 +322,8 @@
     <!-- Section 1: Iconic Cinematic Hero Section -->
     <section class="hero-cinematic">
       <!-- Ambient Operational Video Background Loop -->
-      <video class="hero-video-background" autoplay loop muted playsinline preload="metadata" poster="/assets/Images/expert solar installations.webp" disablePictureInPicture controlsList="nodownload noplaybackrate">
-        <source src="/assets/Videoes/commercial-cleaning.mp4" type="video/mp4">
+      <video class="hero-video-background" loop muted playsinline preload="none" poster="/assets/Images/expert solar installations.webp" disablePictureInPicture controlsList="nodownload noplaybackrate" data-adaptive-video>
+        <source data-src="/assets/Videoes/commercial-cleaning.mp4" type="video/mp4">
       </video>
       <div class="hero-gradient-overlay"></div>
       <div class="hero-architectural-grid" aria-hidden="true"></div>
@@ -379,8 +382,8 @@
           <div class="hero-media">
             <div class="hero-portal-frame">
               <div class="hero-showcase-box">
-                <video id="heroShowcaseVideo" class="hero-showcase-video" autoplay loop muted playsinline preload="metadata" poster="/assets/Images/expert solar installations.webp" disablePictureInPicture controlsList="nodownload noplaybackrate">
-                  <source src="/assets/Videoes/solar-installation-field.mp4" type="video/mp4">
+                <video id="heroShowcaseVideo" class="hero-showcase-video" loop muted playsinline preload="none" poster="/assets/Images/expert solar installations.webp" disablePictureInPicture controlsList="nodownload noplaybackrate" data-adaptive-video>
+                  <source data-src="/assets/Videoes/solar-installation-field.mp4" type="video/mp4">
                 </video>
                 <div class="hero-video-controller">
                   <button id="heroVideoPlayBtn" type="button" aria-label="Toggle reel playback">
@@ -462,7 +465,7 @@
           <!-- Civitas Fix -->
           <article class="division-card">
             <div class="division-card-media">
-              <img src="/assets/Images/Plumbing work.webp" alt="Civitas Fix - Cleaning and repairs" loading="lazy">
+              <img src="/assets/Images/Plumbing work.webp" alt="Civitas Fix - Cleaning and repairs" loading="lazy" decoding="async">
               <div class="division-media-vignette"></div>
               <span class="division-index-num">01</span>
               <span class="division-badge-tag">Cleaning &bull; <span data-price-token="standard-from"></span></span>
@@ -483,7 +486,7 @@
           <!-- Civitas Care -->
           <article class="division-card division-card-featured">
             <div class="division-card-media">
-              <img src="/assets/Images/maintenance officer.webp" alt="Civitas Care - Monthly maintenance planning" loading="lazy">
+              <img src="/assets/Images/maintenance officer.webp" alt="Civitas Care - Monthly maintenance planning" loading="lazy" decoding="async">
               <div class="division-media-vignette"></div>
               <span class="division-index-num">02</span>
               <span class="division-badge-tag"><span data-price-token="careEssential-from"></span></span>
@@ -504,7 +507,7 @@
           <!-- Civitas Property Watch -->
           <article class="division-card">
             <div class="division-card-media">
-              <img src="/assets/Images/Security camera expert.webp" alt="Civitas Property Watch - Scheduled visual check" loading="lazy">
+              <img src="/assets/Images/Security camera expert.webp" alt="Civitas Property Watch - Scheduled visual check" loading="lazy" decoding="async">
               <div class="division-media-vignette"></div>
               <span class="division-index-num">03</span>
               <span class="division-badge-tag"><span data-price-token="watchMonthly-from"></span></span>
@@ -536,12 +539,12 @@
         <div class="civ-ba-bezel-frame">
           <div class="before-after-wrapper" id="propertyBeforeAfterSlider" aria-label="Drag slider to compare before and after">
             <!-- Background: Unmaintained/Before -->
-            <img src="/assets/Images/before-care-accra.jpg" alt="Accra apartment before Civitas deep cleaning and surface restoration" class="ba-image ba-image-before">
+            <img src="/assets/Images/before-care-accra.webp" alt="Accra apartment before Civitas deep cleaning and surface restoration" class="ba-image ba-image-before" decoding="async" loading="lazy">
             <span class="ba-badge ba-badge-before">Before Care</span>
 
             <!-- Overlay: Spotless/After -->
             <div class="ba-image-after-wrap">
-              <img src="/assets/Images/after-care-accra.jpg" alt="Accra apartment spotless after Civitas deep cleaning and surface restoration" class="ba-image">
+              <img src="/assets/Images/after-care-accra.webp" alt="Accra apartment spotless after Civitas deep cleaning and surface restoration" class="ba-image" decoding="async" loading="lazy">
               <span class="ba-badge ba-badge-after">Civitas Standard</span>
             </div>
 
@@ -574,7 +577,7 @@
           <!-- Video 1: Solar & Inverter Diagnostics -->
           <article class="video-card" data-video-src="/assets/Videoes/solar-panel-fixing.mp4">
             <div class="video-thumbnail-wrap">
-              <img src="/assets/Images/expert solar installations.webp" alt="Solar Inverter Servicing in Airport Residential" loading="lazy" width="400" height="250">
+              <img src="/assets/Images/expert solar installations.webp" alt="Solar Inverter Servicing in Airport Residential" loading="lazy" width="400" height="250" decoding="async">
               <button class="video-play-btn" data-video-src="/assets/Videoes/solar-panel-fixing.mp4" aria-label="Play Solar Inverter Operation Video">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               </button>
@@ -590,7 +593,7 @@
           <!-- Video 2: Post-Construction Deep Clean -->
           <article class="video-card" data-video-src="/assets/Videoes/commercial-cleaning.mp4">
             <div class="video-thumbnail-wrap">
-              <img src="/assets/Images/Commercial cleaning.webp" alt="Post-Construction Deep Sanitization in East Legon" loading="lazy" width="400" height="250">
+              <img src="/assets/Images/Commercial cleaning.webp" alt="Post-Construction Deep Sanitization in East Legon" loading="lazy" width="400" height="250" decoding="async">
               <button class="video-play-btn" data-video-src="/assets/Videoes/commercial-cleaning.mp4" aria-label="Play Deep Cleaning Operation Video">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               </button>
@@ -606,7 +609,7 @@
           <!-- Video 3: Plumbing Diagnostics -->
           <article class="video-card" data-video-src="/assets/Videoes/kitchen-plumbing-work.mp4">
             <div class="video-thumbnail-wrap">
-              <img src="/assets/Images/Plumbing work.webp" alt="Plumbing pressure test in Cantonments" loading="lazy" width="400" height="250">
+              <img src="/assets/Images/Plumbing work.webp" alt="Plumbing pressure test in Cantonments" loading="lazy" width="400" height="250" decoding="async">
               <button class="video-play-btn" data-video-src="/assets/Videoes/kitchen-plumbing-work.mp4" aria-label="Play Plumbing Diagnostics Video">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               </button>
@@ -622,7 +625,7 @@
           <!-- Video 4: Electrical Safety & Earthing -->
           <article class="video-card" data-video-src="/assets/Videoes/electrical-field-inspection.mp4">
             <div class="video-thumbnail-wrap">
-              <img src="/assets/Images/electrical routing fault detection.webp" alt="Electrical Earthing Inspection in Tema" loading="lazy" width="400" height="250">
+              <img src="/assets/Images/electrical routing fault detection.webp" alt="Electrical Earthing Inspection in Tema" loading="lazy" width="400" height="250" decoding="async">
               <button class="video-play-btn" data-video-src="/assets/Videoes/electrical-field-inspection.mp4" aria-label="Play Electrical Safety Video">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               </button>
@@ -638,7 +641,7 @@
           <!-- Video 5: Interior Floor & Surface Care -->
           <article class="video-card" data-video-src="/assets/Videoes/cleaning.mp4">
             <div class="video-thumbnail-wrap">
-              <img src="/assets/Images/glass cleaning.webp" alt="Interior and Window Cleaning in Ridge" loading="lazy" width="400" height="250">
+              <img src="/assets/Images/glass cleaning.webp" alt="Interior and Window Cleaning in Ridge" loading="lazy" width="400" height="250" decoding="async">
               <button class="video-play-btn" data-video-src="/assets/Videoes/cleaning.mp4" aria-label="Play Interior and Window Cleaning Video">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               </button>
@@ -654,7 +657,7 @@
           <!-- Video 6: Independent Diaspora Condition Audit -->
           <article class="video-card" data-video-src="/assets/Videoes/land-survey.mp4">
             <div class="video-thumbnail-wrap">
-              <img src="/assets/Images/electrical inspection.webp" alt="Diaspora Property Condition Audit in Trasacco" loading="lazy" width="400" height="250">
+              <img src="/assets/Images/electrical inspection.webp" alt="Diaspora Property Condition Audit in Trasacco" loading="lazy" width="400" height="250" decoding="async">
               <button class="video-play-btn" data-video-src="/assets/Videoes/land-survey.mp4" aria-label="Play Condition Audit Video">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
               </button>
@@ -881,7 +884,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-col footer-brand">
-          <img src="/assets/logos/Civitas_Official_Logo_Original.png" alt="Civitas Estate & Maintenance" class="footer-logo">
+          <img src="/assets/logos/Civitas_Logo_Header.webp" alt="Civitas Estate & Maintenance" class="footer-logo" decoding="async" fetchpriority="high">
           <p>Practical property care, professional cleaning, reliable maintenance and structured property oversight for homes and businesses in Accra and Tema.</p>
           <p style="font-family: var(--font-display); font-size: 1.15rem; color: #FFFFFF; font-style: italic;">Smart Living. Sustainable Legacy.</p>
         </div>

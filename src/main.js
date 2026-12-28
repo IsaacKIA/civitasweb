@@ -2,16 +2,26 @@ import { SITE_CONFIG, createWhatsAppUrl } from './site-config.js';
 import {
   PRICE_LIST,
   PRICE_VERSION_LINE,
-  formatPrice,
+  PRICE_TOKEN_MAP,
   formatFromPrice,
 } from './config/pricing.ts';
-import { hydratePriceTokens, renderFullPricingSection } from './pricing-ui.ts';
-import { mountSmartQuoteApp } from './smartquote-ui.ts';
-import { mountAdminQuotesApp } from './admin-quotes.ts';
 import { initInteractiveExperience } from './interactive-experience.ts';
 
+/**
+ * Lightweight inline token hydration so every page doesn't need the full pricing table bundle.
+ */
+function hydratePriceTokensLite() {
+  const nodes = document.querySelectorAll('[data-price-token]');
+  nodes.forEach((el) => {
+    const key = el.getAttribute('data-price-token');
+    if (key && key in PRICE_TOKEN_MAP) {
+      el.textContent = PRICE_TOKEN_MAP[key];
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-  hydratePriceTokens();
+  hydratePriceTokensLite();
   initPricingSections();
   initMobileMenu();
   initFaqAccordion();
@@ -27,17 +37,21 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Mounts dynamic pricing tables, scope matrices, and admin dashboard if present on the page
+ * Dynamically mounts heavy pricing tables and admin portal ONLY on pages that contain them.
  */
 function initPricingSections() {
   const pricingCatalogue = document.getElementById('civitasPricingCatalogue');
   if (pricingCatalogue) {
-    renderFullPricingSection(pricingCatalogue);
+    import('./pricing-ui.ts').then(({ renderFullPricingSection }) => {
+      renderFullPricingSection(pricingCatalogue);
+    });
   }
 
   const adminMount = document.getElementById('adminQuotesMount');
   if (adminMount) {
-    mountAdminQuotesApp(adminMount);
+    import('./admin-quotes.ts').then(({ mountAdminQuotesApp }) => {
+      mountAdminQuotesApp(adminMount);
+    });
   }
 }
 
@@ -337,37 +351,108 @@ function initVideoShowcaseModal() {
 }
 
 /**
- * 2. Hero Video Controls (Play/Pause, Sound Toggle)
+ * Detects slow connections (2G/3G), Save-Data mode, or reduced-motion preferences
+ * so heavy MP4 videos never stall initial load on low-bandwidth mobile networks.
+ */
+function isLowBandwidthMode() {
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn) {
+    if (conn.saveData) return true;
+    if (conn.effectiveType && ['slow-2g', '2g', '3g'].includes(conn.effectiveType)) return true;
+    if (typeof conn.downlink === 'number' && conn.downlink > 0 && conn.downlink < 1.5) return true;
+  }
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Hydrates deferred <source data-src="..."> tags on a video element and begins playback.
+ */
+function hydrateAndPlayVideo(video) {
+  if (!video) return;
+  let loaded = video.dataset.videoHydrated === 'true';
+  if (!loaded) {
+    const sources = video.querySelectorAll('source[data-src]');
+    sources.forEach((s) => {
+      const src = s.getAttribute('data-src');
+      if (src && src.startsWith('/assets/')) {
+        s.setAttribute('src', src);
+        s.removeAttribute('data-src');
+      }
+    });
+    video.dataset.videoHydrated = 'true';
+    video.preload = 'metadata';
+    video.load();
+  }
+  video.muted = true;
+  video.playsInline = true;
+  const p = video.play();
+  if (p !== undefined) {
+    p.catch(() => {
+      const startOnTouch = () => {
+        video.play().catch(() => {});
+        document.removeEventListener('touchstart', startOnTouch);
+        document.removeEventListener('click', startOnTouch);
+      };
+      document.addEventListener('touchstart', startOnTouch, { once: true });
+      document.addEventListener('click', startOnTouch, { once: true });
+    });
+  }
+}
+
+/**
+ * 2. Adaptive Network-Aware Hero & Ambient Video Controls
  */
 function initHeroVideoControls() {
   const heroVideo = document.getElementById('heroShowcaseVideo');
   const togglePlayBtn = document.getElementById('heroVideoPlayBtn');
   const toggleMuteBtn = document.getElementById('heroVideoMuteBtn');
 
-  const ambientVideos = document.querySelectorAll('.hero-video-background, .hero-showcase-video, video[autoplay]');
-  ambientVideos.forEach(v => {
-    v.muted = true;
-    v.playsInline = true;
-    const p = v.play();
-    if (p !== undefined) {
-      p.catch(() => {
-        const startOnTouch = () => {
-          v.play().catch(() => {});
-          document.removeEventListener('touchstart', startOnTouch);
-          document.removeEventListener('click', startOnTouch);
-        };
-        document.addEventListener('touchstart', startOnTouch, { once: true });
-        document.addEventListener('click', startOnTouch, { once: true });
-      });
+  const lowBandwidth = isLowBandwidthMode();
+  const isSmallMobile = window.innerWidth < 768;
+
+  const ambientVideos = document.querySelectorAll('video[data-adaptive-video], .hero-video-background, .hero-showcase-video');
+
+  if (!lowBandwidth && ambientVideos.length > 0) {
+    const eligible = Array.from(ambientVideos).filter((v) => {
+      // Never download background ambient video on small mobile viewports (poster is crisp & instant)
+      if (isSmallMobile && v.classList.contains('hero-video-background')) return false;
+      return true;
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const vid = entry.target;
+            if (entry.isIntersecting) {
+              hydrateAndPlayVideo(vid);
+              io.unobserve(vid);
+            }
+          });
+        },
+        { rootMargin: '150px 0px' }
+      );
+      eligible.forEach((v) => io.observe(v));
+    } else {
+      eligible.forEach((v) => hydrateAndPlayVideo(v));
     }
-  });
+  } else if (lowBandwidth && togglePlayBtn) {
+    // On low bandwidth, show crisp WebP poster and let user tap to stream on demand
+    togglePlayBtn.innerHTML = `
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      Play Reel
+    `;
+  }
 
   if (!heroVideo) return;
 
   if (togglePlayBtn) {
     togglePlayBtn.addEventListener('click', () => {
       if (heroVideo.paused) {
-        heroVideo.play().catch(() => {});
+        hydrateAndPlayVideo(heroVideo);
         togglePlayBtn.innerHTML = `
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
           Field Operations
@@ -495,12 +580,14 @@ function initSuburbCoverageChecker() {
 }
 
 /**
- * 5. CIVITAS SMART QUOTE — Mounts the fairness engine into #smartQuoteMount or #smartQuoteApp
+ * 5. CIVITAS SMART QUOTE — Dynamically loads the fairness engine only on pages with a mount container
  */
 function initSmartQuote() {
   const mount = document.getElementById('smartQuoteMount') || document.getElementById('smartQuoteApp');
   if (!mount) return;
-  mountSmartQuoteApp(mount);
+  import('./smartquote-ui.ts').then(({ mountSmartQuoteApp }) => {
+    mountSmartQuoteApp(mount);
+  });
 }
 
 /**
@@ -516,7 +603,7 @@ function initGlobalWhatsAppWidget() {
     <div class="civitas-wa-popup" id="civitasWaPopup" aria-hidden="true">
       <div class="civitas-wa-popup-header">
         <div class="civitas-wa-avatar-wrap">
-          <img src="/assets/logos/Civitas_Symbol_256.png" alt="Civitas Concierge" class="civitas-wa-avatar">
+          <img src="/assets/logos/Civitas_Symbol_96.webp" alt="Civitas Concierge" class="civitas-wa-avatar" loading="lazy" decoding="async" width="44" height="44">
           <span class="civitas-wa-status-dot"></span>
         </div>
         <div class="civitas-wa-header-info">

@@ -29,7 +29,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="/src/styles/main.css">
 
   <!-- Schema.org Structured Data -->
@@ -94,7 +96,7 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="logo-wrapper">
-        <img src="/assets/logos/Civitas_Official_Logo_Original.png" alt="Civitas Logo" class="logo-image" width="180" height="58">
+        <img src="/assets/logos/Civitas_Logo_Header.webp" alt="Civitas Logo" class="logo-image" width="180" height="58" decoding="async" fetchpriority="high">
       </a>
       <nav aria-label="Primary Navigation">
         <ul class="nav-menu">
@@ -131,7 +133,7 @@
   <aside class="mobile-drawer" aria-label="Mobile Navigation">
     <div class="drawer-header">
       <div class="logo-wrapper" style="padding: 4px 14px;">
-        <img src="/assets/logos/Civitas_Official_Logo_Original.png" alt="Civitas Logo" style="height: 38px; width: auto;">
+        <img src="/assets/logos/Civitas_Logo_Header.webp" alt="Civitas Logo" style="height: 38px; width: auto;" decoding="async" fetchpriority="high">
       </div>
       <button class="drawer-close" aria-label="Close menu">&times;</button>
     </div>
@@ -173,8 +175,8 @@
       <!-- Hero Visual Banner -->
       <div class="container" style="margin-top: 2.25rem; max-width: 1060px;">
         <div style="position: relative; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(7,85,69,0.12); border: 1px solid rgba(7,85,69,0.15);">
-          <video autoplay loop muted playsinline preload="metadata" poster="/assets/Images/electrical inspection.webp" style="width: 100%; height: 340px; object-fit: cover; display: block;" disablePictureInPicture controlsList="nodownload noplaybackrate">
-            <source src="/assets/Videoes/new-building-site-inspection.mp4" type="video/mp4">
+          <video loop muted playsinline preload="none" poster="/assets/Images/electrical inspection.webp" style="width: 100%; height: 340px; object-fit: cover; display: block;" disablePictureInPicture controlsList="nodownload noplaybackrate" data-adaptive-video>
+            <source data-src="/assets/Videoes/new-building-site-inspection.mp4" type="video/mp4">
           </video>
           <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,37,31,0.2) 0%, rgba(4,37,31,0.85) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(1.5rem, 3vw, 2.5rem); color: #fff; pointer-events: none;">
             <h3 style="color: #fff; margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.75rem); font-family: var(--font-display);">Accra &amp; Tema Coverage Zones</h3>
@@ -310,7 +312,7 @@
             <!-- Area 1: East Legon & Airport Residential -->
             <article class="video-card">
               <div class="video-thumbnail-wrap">
-                <img src="/assets/Images/expert solar installations.webp" alt="Civitas field engineers serving East Legon and Airport Residential" loading="lazy" width="400" height="250">
+                <img src="/assets/Images/expert solar installations.webp" alt="Civitas field engineers serving East Legon and Airport Residential" loading="lazy" width="400" height="250" decoding="async">
                 <button class="video-play-btn" data-video-src="/assets/Videoes/solar-installation-field.mp4" aria-label="Play East Legon & Airport Corridor View">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 </button>
@@ -330,7 +332,7 @@
             <!-- Area 2: Tema Metropolitan Corridor -->
             <article class="video-card">
               <div class="video-thumbnail-wrap">
-                <img src="/assets/Images/maintenance officer.webp" alt="Tema Metropolitan and Comm 25 Estates" loading="lazy" width="400" height="250">
+                <img src="/assets/Images/maintenance officer.webp" alt="Tema Metropolitan and Comm 25 Estates" loading="lazy" width="400" height="250" decoding="async">
                 <button class="video-play-btn" data-video-src="/assets/Videoes/smart-unbanization.mp4" aria-label="Play Tema Metropolitan Area View">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 </button>
@@ -350,7 +352,7 @@
             <!-- Area 3: Ridge & Central Executive Skyline -->
             <article class="video-card">
               <div class="video-thumbnail-wrap">
-                <img src="/assets/Images/officer.webp" alt="Ridge and Central Accra Executive Corridors" loading="lazy" width="400" height="250">
+                <img src="/assets/Images/officer.webp" alt="Ridge and Central Accra Executive Corridors" loading="lazy" width="400" height="250" decoding="async">
                 <button class="video-play-btn" data-video-src="/assets/Videoes/beautiful-urban-view.mp4" aria-label="Play Ridge & Central Accra View">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 </button>
@@ -370,7 +372,7 @@
             <!-- Area 4: Boundary, Perimeter & Land Survey Corridors -->
             <article class="video-card">
               <div class="video-thumbnail-wrap">
-                <img src="/assets/Images/electrical inspection.webp" alt="Developing Estates and Property Condition Oversight" loading="lazy" width="400" height="250">
+                <img src="/assets/Images/electrical inspection.webp" alt="Developing Estates and Property Condition Oversight" loading="lazy" width="400" height="250" decoding="async">
                 <button class="video-play-btn" data-video-src="/assets/Videoes/land-survey.mp4" aria-label="Play Land Survey and Perimeter View">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                 </button>
@@ -405,7 +407,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-col footer-brand">
-          <img src="/assets/logos/Civitas_Official_Logo_Original.png" alt="Civitas Logo" class="footer-logo">
+          <img src="/assets/logos/Civitas_Logo_Header.webp" alt="Civitas Logo" class="footer-logo" decoding="async" fetchpriority="high">
           <p>Civitas Estate & Maintenance — Smart Living. Sustainable Legacy.</p>
         </div>
         <div class="footer-col">
