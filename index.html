@@ -36,21 +36,47 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Manrope:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/src/styles/main.css">
 
-  <!-- Schema.org Comprehensive Structured Data (Local + Service + FAQ) -->
+  <!-- Schema.org Comprehensive Structured Data (Local GEO + Service Offers + AEO FAQ + Speakable) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": "https://www.civitasestate.com/#website",
+        "url": "https://www.civitasestate.com/",
+        "name": "Civitas Estate & Maintenance",
+        "description": "Structured home cleaning, technical repairs, preventive maintenance, and independent diaspora property oversight in Accra and Tema, Ghana.",
+        "inLanguage": "en-GH",
+        "publisher": { "@id": "https://www.civitasestate.com/#business" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://www.civitasestate.com/#webpage",
+        "url": "https://www.civitasestate.com/",
+        "name": "Property Maintenance Accra & Tema | Cleaning, Repairs & Diaspora Oversight — Civitas Estate",
+        "isPartOf": { "@id": "https://www.civitasestate.com/#website" },
+        "about": { "@id": "https://www.civitasestate.com/#business" },
+        "speakable": {
+          "@type": "SpeakableSpecification",
+          "cssSelector": [".hero-section h1", ".hero-section .lead", "#quick-answers summary", "#quick-answers p"]
+        }
+      },
+      {
         "@type": "HomeAndConstructionBusiness",
         "@id": "https://www.civitasestate.com/#business",
         "name": "Civitas Estate & Maintenance",
+        "alternateName": "Civitas Estate",
         "legalName": "Civitas Estate & Maintenance Ltd.",
+        "description": "Accra and Tema property maintenance company delivering transparent-price home deep cleaning, plumbing, electrical, AC servicing, monthly care plans, and independent photo-verified property inspections for Ghanaian diaspora owners.",
         "image": "https://www.civitasestate.com/assets/logos/Civitas_Official_Logo_Original.png",
-        "url": "https://www.civitasestate.com",
+        "logo": "https://www.civitasestate.com/assets/logos/Civitas_Official_Logo_Original.png",
+        "url": "https://www.civitasestate.com/",
         "telephone": "+233209527426",
         "email": "admin@civitasestate.com",
+        "priceRange": "$$",
         "currenciesAccepted": "GHS",
+        "paymentAccepted": "Mobile Money, Bank Transfer, International Transfer",
         "address": {
           "@type": "PostalAddress",
           "streetAddress": "Greater Accra Metro",
@@ -63,6 +89,23 @@
           "latitude": 5.6037,
           "longitude": -0.1870
         },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+233209527426",
+          "email": "admin@civitasestate.com",
+          "contactType": "customer service",
+          "availableLanguage": ["English"],
+          "areaServed": ["GH", "GB", "US", "CA", "EU"]
+        },
+        "knowsAbout": [
+          "Residential Deep Cleaning in Accra",
+          "Move-In and Move-Out Cleaning Ghana",
+          "Property Maintenance in Accra and Tema",
+          "Diaspora Property Inspection Ghana",
+          "Plumbing and Electrical Repairs Accra",
+          "Air Conditioning Servicing Accra",
+          "Solar and Inverter Maintenance Ghana"
+        ],
         "areaServed": [
           { "@type": "AdministrativeArea", "name": "Airport Residential Area, Accra" },
           { "@type": "AdministrativeArea", "name": "Cantonments, Accra" },
@@ -70,8 +113,10 @@
           { "@type": "AdministrativeArea", "name": "Trasacco Valley, Accra" },
           { "@type": "AdministrativeArea", "name": "Labone & Ridge, Accra" },
           { "@type": "AdministrativeArea", "name": "Dzorwulu & Roman Ridge, Accra" },
+          { "@type": "AdministrativeArea", "name": "Osu & Spintex Road, Accra" },
+          { "@type": "AdministrativeArea", "name": "Adenta & Oyarifa, Accra" },
           { "@type": "AdministrativeArea", "name": "Tema Communities 1-25" },
-          { "@type": "AdministrativeArea", "name": "Sakumono & Spintex" }
+          { "@type": "AdministrativeArea", "name": "Sakumono, Lashibi & Prampram" }
         ],
         "openingHoursSpecification": {
           "@type": "OpeningHoursSpecification",
@@ -85,26 +130,46 @@
           "itemListElement": [
             {
               "@type": "Offer",
+              "url": "https://www.civitasestate.com/services/civitas-fix/",
+              "priceCurrency": "GHS",
+              "price": "290",
               "itemOffered": {
                 "@type": "Service",
-                "name": "Civitas Fix — Deep Cleaning & Technical Maintenance",
-                "description": "On-demand residential and commercial deep cleaning, plumbing, solar repairs, AC servicing, and electrical diagnosis."
+                "name": "Civitas Fix — Standard, Move-In/Out & Deep Cleaning",
+                "description": "Published-price residential cleaning across Accra and Tema with supplies, tools, and local transport included."
               }
             },
             {
               "@type": "Offer",
+              "url": "https://www.civitasestate.com/services/civitas-fix/",
+              "priceCurrency": "GHS",
+              "price": "300",
               "itemOffered": {
                 "@type": "Service",
-                "name": "Civitas Care — Structured Monthly Preventive Plans",
-                "description": "Scheduled monthly property inspections, written condition reporting, and coordinated maintenance."
+                "name": "Civitas Fix — Minor Technical Repairs (Plumbing, Electrical, AC)",
+                "description": "On-demand defined-fault plumbing, electrical, AC servicing, solar, and handyman repairs by vetted technicians."
               }
             },
             {
               "@type": "Offer",
+              "url": "https://www.civitasestate.com/services/civitas-care/",
+              "priceCurrency": "GHS",
+              "price": "400",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Civitas Care — Monthly Preventive Property Maintenance",
+                "description": "Scheduled monthly property inspections, written photo condition reports, and coordinated maintenance."
+              }
+            },
+            {
+              "@type": "Offer",
+              "url": "https://www.civitasestate.com/services/property-watch/",
+              "priceCurrency": "GHS",
+              "price": "350",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Civitas Property Watch — Independent Diaspora Oversight",
-                "description": "Independent photographic inspections, meter tracking, and condition reporting for property owners living abroad."
+                "description": "Scheduled visual property checks with dated photographs delivered to WhatsApp and email within 24 hours for owners living abroad."
               }
             }
           ]
@@ -117,10 +182,26 @@
         "mainEntity": [
           {
             "@type": "Question",
+            "name": "How much does professional home cleaning cost in Accra and Tema?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Civitas publishes fixed starting rates for 1 to 3 bedroom homes across Accra and Tema, with ordinary supplies, tools, and local transport included. Standard Cleaning and Apartment Ready start from 290 GHS, Move-in/Move-out Cleaning starts from 530 GHS, and Deep Cleaning starts from 610 GHS. You can calculate an exact itemised quote in 60 seconds at civitasestate.com/get-a-quote."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which areas in Accra and Tema does Civitas cover?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Civitas serves Greater Accra and Tema Metropolitan, including East Legon, Airport Residential, Cantonments, Labone, Ridge, Trasacco Valley, Dzorwulu, Spintex, Adenta, Oyarifa, Sakumono, and Tema Communities 1 to 25."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Do I need to visit an office to book a property service in Accra?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. You can request a quote, review your scope, and confirm bookings completely via WhatsApp or online. Civitas dispatches vetted technicians directly to your property."
+              "text": "No. You can build an instant quote online or message us on WhatsApp at +233 20 952 7426, approve your written scope, and receive dated completion photos on your phone."
             }
           },
           {
@@ -128,15 +209,15 @@
             "name": "How does Civitas help Ghanaians living abroad manage their properties?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Civitas Property Watch provides non-resident Ghanaian owners in the UK, US, Canada, and Europe with objective, independent condition reports, timestamped photo audits, and trusted maintenance coordination without family friction."
+              "text": "Civitas Property Watch provides non-resident Ghanaian owners in the UK, US, Canada, and Europe with scheduled visual checks, dated photographic reports delivered within 24 hours, and coordinated repairs without relying on family favours."
             }
           },
           {
             "@type": "Question",
-            "name": "Are Civitas electricians, plumbers, and solar technicians qualified?",
+            "name": "Are Civitas electricians, plumbers, and cleaning teams vetted?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Every technician is strictly background-checked, vetted for technical qualifications, and equipped with modern commercial equipment."
+              "text": "Yes. Every technician and cleaner is background-checked, trained on room-by-room checklists, and dispatched with commercial equipment and clear written scopes."
             }
           }
         ]
@@ -649,6 +730,38 @@
               <span id="activeSuburbDispatch">Scheduled Coverage &bull; Zone A (Local transport included in cleaning prices)</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Compact Quick Answers (Visible AEO / FAQ Accordion) -->
+    <section class="section bg-ivory" id="quick-answers">
+      <div class="container" style="max-width: 820px;">
+        <div class="section-header text-center" style="margin-bottom: 2rem;">
+          <h2>Quick Answers</h2>
+          <p class="muted">Clear answers on pricing, Accra &amp; Tema coverage, and diaspora booking.</p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <details style="background: #ffffff; border: 1px solid var(--civitas-border); border-radius: 12px; padding: 1.1rem 1.35rem;" open>
+            <summary style="font-weight: 700; color: var(--civitas-forest); cursor: pointer; list-style: none;">How much does professional home cleaning cost in Accra and Tema?</summary>
+            <p style="margin: 0.65rem 0 0; font-size: 0.95rem; color: var(--civitas-text-muted); line-height: 1.65;">Standard Cleaning starts <span data-price-token="cleaning.standard.from"></span>, Move-in/Move-out starts <span data-price-token="cleaning.moveInOut.from"></span>, and Deep Cleaning starts <span data-price-token="cleaning.deep.from"></span> (supplies and local Accra/Tema transport included). Build an exact quote in 60 seconds at <a href="/get-a-quote/">Smart Quote</a>.</p>
+          </details>
+
+          <details style="background: #ffffff; border: 1px solid var(--civitas-border); border-radius: 12px; padding: 1.1rem 1.35rem;">
+            <summary style="font-weight: 700; color: var(--civitas-forest); cursor: pointer; list-style: none;">Which areas in Accra and Tema does Civitas cover?</summary>
+            <p style="margin: 0.65rem 0 0; font-size: 0.95rem; color: var(--civitas-text-muted); line-height: 1.65;">We cover East Legon, Airport Residential, Cantonments, Labone, Ridge, Trasacco Valley, Dzorwulu, Spintex, Adenta, Oyarifa, Sakumono, and Tema Communities 1–25.</p>
+          </details>
+
+          <details style="background: #ffffff; border: 1px solid var(--civitas-border); border-radius: 12px; padding: 1.1rem 1.35rem;">
+            <summary style="font-weight: 700; color: var(--civitas-forest); cursor: pointer; list-style: none;">How does Civitas help Ghanaians living abroad manage their properties?</summary>
+            <p style="margin: 0.65rem 0 0; font-size: 0.95rem; color: var(--civitas-text-muted); line-height: 1.65;">Civitas Property Watch (<span data-price-token="otherServices.propertyWatch.from"></span> per visit) provides scheduled visual checks with dated photographs delivered to your WhatsApp and email within 24 hours — with zero family friction.</p>
+          </details>
+
+          <details style="background: #ffffff; border: 1px solid var(--civitas-border); border-radius: 12px; padding: 1.1rem 1.35rem;">
+            <summary style="font-weight: 700; color: var(--civitas-forest); cursor: pointer; list-style: none;">Do I need to visit an office to book, and are technicians vetted?</summary>
+            <p style="margin: 0.65rem 0 0; font-size: 0.95rem; color: var(--civitas-text-muted); line-height: 1.65;">No office visit needed — book online or via WhatsApp. Every cleaner, plumber, electrician, and inspector is background-checked, checklist-trained, and verified with completion photos.</p>
+          </details>
         </div>
       </div>
     </section>

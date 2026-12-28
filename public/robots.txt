@@ -7,5 +7,32 @@ Disallow: /admin/
 Disallow: /ops/
 Disallow: /404.html
 
-# XML Sitemap Location
+# Explicitly allow AI Answer Engines & Search Citations on public pages
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin/
+Disallow: /ops/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin/
+Disallow: /ops/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin/
+Disallow: /ops/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin/
+Disallow: /ops/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin/
+Disallow: /ops/
+
+# XML Sitemap & LLM Context Index
 Sitemap: https://www.civitasestate.com/sitemap.xml
+# LLMs Context: https://www.civitasestate.com/llms.txt
